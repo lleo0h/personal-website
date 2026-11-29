@@ -1,5 +1,7 @@
 services:
   web:
+    container_name: personal-website
+    image: personal-website
     build:
       context: .
       dockerfile: dockerfile
