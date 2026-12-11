@@ -8,4 +8,10 @@ export const http = new Elysia({ prefix: '/api' })
   .use(getMessages)
   .use(getViews)
   .use(sendMessage)
-  .use(openapi({ references: fromTypes('src/server/http.ts') }))
+  .use(
+    openapi({
+      references: fromTypes('src/server/http.ts', {
+        compilerOptions: { lib: ['ESNext', 'DOM', 'DOM.Iterable'], types: ['node'] }
+      })
+    })
+  )

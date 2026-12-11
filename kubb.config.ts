@@ -17,7 +17,7 @@ export default defineConfig(async () => {
       clean: true
     },
     plugins: [
-      pluginTs(),
+      pluginTs({ operations: 'export' }),
       pluginFetch({
         baseURL: 'http://localhost:3000',
         resolver: {
