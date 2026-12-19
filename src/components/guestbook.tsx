@@ -1,7 +1,8 @@
-import { type GetApiMessagesStatus200 } from '@/api-client/types'
-import styles from './guestbook.module.css'
-
-export type Message = GetApiMessagesStatus200['items'][number]
+export type Message = {
+  id: string
+  name: string
+  content: string
+}
 
 export function Guestbook({ messages }: { messages: Message[] }) {
   return (
@@ -10,7 +11,7 @@ export function Guestbook({ messages }: { messages: Message[] }) {
         role='region'
         aria-label='Guestbook'
         tabIndex={0}
-        className={`${styles.viewport} flex max-h-96 flex-col-reverse overflow-y-auto overscroll-y-contain pr-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
+        className={`viewport flex max-h-96 flex-col-reverse overflow-y-auto overscroll-y-contain pr-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
       >
         <ul className='flex shrink-0 flex-col gap-2'>
           {messages.map((message) => (
