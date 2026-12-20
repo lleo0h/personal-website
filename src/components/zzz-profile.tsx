@@ -103,7 +103,7 @@ export function ZZZProfile({ data }: { data: ZZZProfileResult }) {
                 </div>
               )}
               {agent && (
-                <span className='absolute inset-x-0 bottom-0 bg-linear-to-t from-neutral-950 via-neutral-950/90 to-transparent px-2 pt-5 pb-2 text-center text-xs/4 font-semibold wrap-anywhere text-neutral-100 sm:text-sm/5'>
+                <span className='absolute inset-x-0 bottom-0 bg-linear-to-t from-neutral-950 to-transparent px-2 pt-5 pb-2 text-center text-xs/4 font-semibold wrap-anywhere text-neutral-100 sm:text-sm/5'>
                   {agent.Name[locale]}
                 </span>
               )}
