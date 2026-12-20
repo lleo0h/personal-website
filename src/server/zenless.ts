@@ -153,17 +153,28 @@ export async function getZZZProfile(uid: string) {
   const data = result.data
   const social = data.PlayerInfo.SocialDetail
   const profile = social.ProfileDetail
-  const title = titles.Titles[profile.TitleInfo?.Title ?? 0] ?? titles.Titles[profile.Title ?? 0]
-  const variant = titles.TitleVariants?.[profile.TitleInfo?.FullTitle ?? 0]
-  const variantText = variant && locs.en?.[variant.TitleText]
-  const formattedVariant = variantText?.replace(/\{(\d+)\}/g, (placeholder, index: string) => {
-    const value = profile.TitleInfo?.Args?.[Number(index)]
-    return typeof value === 'string' || typeof value === 'number' ? String(value) : placeholder
-  })
-  const titleText =
-    formattedVariant && !/\{\d+\}/.test(formattedVariant)
-      ? formattedVariant
-      : title && locs.en?.[title.TitleText]
+  const titleInfo = profile.TitleInfo
+  const baseTitle = titles.Titles[titleInfo?.Title ?? 0] ?? titles.Titles[profile.Title ?? 0]
+  const titleVariant = titles.TitleVariants?.[titleInfo?.FullTitle ?? 0]
+
+  const getTitleText = (localization: Record<string, string> = {}) => {
+    const baseText = baseTitle && localization[baseTitle.TitleText]
+    const variantText = titleVariant && localization[titleVariant.TitleText]
+
+    if (!variantText) return baseText
+
+    const formattedText = variantText.replace(/\{(\d+)\}/g, (placeholder, index: string) => {
+      const value = titleInfo?.Args?.[Number(index)]
+      return typeof value === 'string' || typeof value === 'number' ? String(value) : placeholder
+    })
+
+    if (/\{\d+\}/.test(formattedText)) return baseText
+
+    return formattedText || baseText
+  }
+
+  const titleEn = getTitleText(locs.en)
+  const titlePt = getTitleText(locs.pt)
 
   return {
     ttl: data.ttl,
@@ -171,22 +182,27 @@ export async function getZZZProfile(uid: string) {
     nickname: profile.Nickname,
     signature: social.Desc,
     level: profile.Level,
-    title: titleText
-      ? {
-          text: titleText,
-          colorA: title?.ColorA ? `#${title.ColorA}` : undefined,
-          colorB: title?.ColorB ? `#${title.ColorB}` : undefined
-        }
-      : undefined,
+    title:
+      titleEn || titlePt
+        ? {
+            text: { 'en-US': titleEn || titlePt, 'pt-BR': titlePt || titleEn },
+            colorA: baseTitle?.ColorA ? `#${baseTitle.ColorA}` : undefined,
+            colorB: baseTitle?.ColorB ? `#${baseTitle.ColorB}` : undefined
+          }
+        : undefined,
     avatarUrl: getEnkaPfpAsset(profile.ProfileId),
     bannerUrl: getEnkaBannerAsset(profile.CallingCardId),
     medals: social.MedalList,
     agents: (data.PlayerInfo.ShowcaseDetail?.AvatarList ?? []).map((agent) => {
       const nameKey = avatars[agent.Id]?.Name
+      const nameEn = nameKey && locs.en?.[nameKey]
+      const namePt = nameKey && locs.pt?.[nameKey]
+      const fallbackName = nameEn || namePt || String(agent.Id)
       const portrait = portraitsByAgent[agent.Id]
+
       return {
         ...agent,
-        Name: (nameKey && locs.en?.[nameKey]) || String(agent.Id),
+        Name: { 'en-US': fallbackName, 'pt-BR': namePt || fallbackName },
         Portrait: portrait,
         ImageUrl: getEnkaAvatarAsset(agent.Id)
       }

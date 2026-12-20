@@ -1,8 +1,13 @@
+import { defaultLocale, isLocale } from '@/i18n/locales'
 import { type ZZZProfileResult } from '@/server/zenless'
+import { useLocale } from 'next-intl'
 import Image from 'next/image'
 
 export function ZZZProfile({ data }: { data: ZZZProfileResult }) {
   const { title } = data
+  const currentLocale = useLocale()
+  const locale = isLocale(currentLocale) ? currentLocale : defaultLocale
+  const titleText = title?.text[locale]
   const titleColorA = title?.colorA ?? title?.colorB ?? '#e5e5e5'
   const titleColorB = title?.colorB ?? titleColorA
 
@@ -49,14 +54,14 @@ export function ZZZProfile({ data }: { data: ZZZProfileResult }) {
               <span className='mt-1 max-w-full truncate px-0.5 text-lg font-black bg-linear-to-b from-[#ffffff] via-[#e5e5e5] to-[#a3a3a3] bg-clip-text text-transparent filter-[drop-shadow(1px_0_0_#0a0a0a)_drop-shadow(-1px_0_0_#0a0a0a)_drop-shadow(0_1px_0_#0a0a0a)_drop-shadow(0_-1px_0_#0a0a0a)] sm:mt-3 sm:text-2xl md:mt-4'>
                 {data.nickname}
               </span>
-              {title && (
+              {titleText && (
                 <span
                   className='max-w-full rounded-full bg-zinc-900 px-2.5 py-0.5 text-center text-sm/4 font-black wrap-anywhere text-transparent sm:px-3 sm:text-base/5 forced-colors:text-[CanvasText] [background-clip:text,padding-box]'
                   style={{
                     backgroundImage: `linear-gradient(${titleColorA}, ${titleColorB}), none`
                   }}
                 >
-                  {title.text}
+                  {titleText}
                 </span>
               )}
             </div>
@@ -78,13 +83,13 @@ export function ZZZProfile({ data }: { data: ZZZProfileResult }) {
             <li
               key={index}
               aria-hidden={!agent}
-              className='flex aspect-4/6 min-w-0 flex-col border border-white/10 bg-neutral-900'
+              className='relative flex aspect-4/6 min-w-0 flex-col border border-white/10 bg-neutral-900'
             >
               {agent?.ImageUrl && (
                 <div className='relative flex-1 overflow-hidden'>
                   <Image
                     src={agent.ImageUrl}
-                    alt={agent.Name}
+                    alt=''
                     fill
                     loading='eager'
                     sizes={`(width < 40rem) calc(${widthScale} * (50vw - 2.75rem)), (width < 64rem) calc(${widthScale} * (100vw - 6.5rem) / 3), ${Math.round(152 * widthScale)}px`}
@@ -96,6 +101,11 @@ export function ZZZProfile({ data }: { data: ZZZProfileResult }) {
                     }}
                   />
                 </div>
+              )}
+              {agent && (
+                <span className='absolute inset-x-0 bottom-0 bg-linear-to-t from-neutral-950 via-neutral-950/90 to-transparent px-2 pt-5 pb-2 text-center text-xs/4 font-semibold wrap-anywhere text-neutral-100 sm:text-sm/5'>
+                  {agent.Name[locale]}
+                </span>
               )}
             </li>
           )
