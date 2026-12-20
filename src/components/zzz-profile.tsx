@@ -1,0 +1,106 @@
+import { type ZZZProfileResult } from '@/server/zenless'
+import Image from 'next/image'
+
+export function ZZZProfile({ data }: { data: ZZZProfileResult }) {
+  const { title } = data
+  const titleColorA = title?.colorA ?? title?.colorB ?? '#e5e5e5'
+  const titleColorB = title?.colorB ?? titleColorA
+
+  return (
+    <div className='w-full'>
+      <span className='text-neutral-400'>
+        UID: <span className='text-neutral-100'>{data.uid}</span>
+      </span>
+      <div className='flex relative isolate aspect-4/1 min-h-fit w-full items-start self-start overflow-hidden bg-white/5 px-4 py-2 ring-1 ring-white/15 sm:aspect-28/5 sm:px-6'>
+        {data.bannerUrl && (
+          <Image
+            src={data.bannerUrl}
+            alt=''
+            fill
+            loading='eager'
+            fetchPriority='high'
+            sizes='(width < 40rem) calc(300vw - 12.5rem), (width < 66rem) calc(220vw - 9rem), 2180px'
+            className='-z-20 [--banner-position:44%_center] sm:[--banner-position:37%_center]'
+            style={{ objectFit: 'cover', objectPosition: 'var(--banner-position)' }}
+          />
+        )}
+        <div className='absolute inset-0 -z-10 bg-linear-to-r from-black/90 via-black/30 to-transparent' />
+        <div className='flex min-w-0 flex-1 flex-col gap-1 self-stretch'>
+          <div className='flex max-w-full items-start gap-2.5 sm:gap-3.5'>
+            {data.avatarUrl && (
+              <div className='relative shrink-0'>
+                <div className='relative size-12 overflow-hidden rounded-full border-4 border-black sm:size-20 md:size-24'>
+                  <Image
+                    src={data.avatarUrl}
+                    alt=''
+                    fill
+                    loading='eager'
+                    sizes='(width < 40rem) 48px, (width < 48rem) 80px, 96px'
+                    className='object-cover'
+                  />
+                </div>
+                <span className='absolute -top-0.5 -left-0.5 z-10 grid h-5 min-w-5 place-items-center rounded-full bg-zinc-950 px-1 text-[10px] leading-none font-bold text-white sm:h-6 sm:min-w-6 sm:text-xs md:h-7 md:min-w-7 md:text-sm'>
+                  <span className='sr-only'>Lv </span>
+                  {data.level}
+                </span>
+              </div>
+            )}
+            <div className='flex min-w-0 flex-col items-start gap-0.5'>
+              <span className='mt-1 max-w-full truncate px-0.5 text-lg font-black bg-linear-to-b from-[#ffffff] via-[#e5e5e5] to-[#a3a3a3] bg-clip-text text-transparent filter-[drop-shadow(1px_0_0_#0a0a0a)_drop-shadow(-1px_0_0_#0a0a0a)_drop-shadow(0_1px_0_#0a0a0a)_drop-shadow(0_-1px_0_#0a0a0a)] sm:mt-3 sm:text-2xl md:mt-4'>
+                {data.nickname}
+              </span>
+              {title && (
+                <span
+                  className='max-w-full rounded-full bg-zinc-900 px-2.5 py-0.5 text-center text-sm/4 font-black wrap-anywhere text-transparent sm:px-3 sm:text-base/5 forced-colors:text-[CanvasText] [background-clip:text,padding-box]'
+                  style={{
+                    backgroundImage: `linear-gradient(${titleColorA}, ${titleColorB}), none`
+                  }}
+                >
+                  {title.text}
+                </span>
+              )}
+            </div>
+          </div>
+          <span className='mt-auto max-w-full text-sm/4 font-black wrap-anywhere text-[#c3c3c3] [-webkit-text-stroke:3px_#0a0a0a] [paint-order:stroke_fill] sm:text-base/5'>
+            {data.signature}
+          </span>
+        </div>
+      </div>
+      <ul className='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6'>
+        {Array.from({ length: 6 }, (_, index) => {
+          const agent = data.agents[index]
+          const portrait = agent?.Portrait
+          const position = portrait ? `${portrait.x}% ${portrait.y}%` : undefined
+          const widthScale = portrait
+            ? portrait.zoom * Math.max(1, (portrait.width / portrait.height) * (6 / 4))
+            : 1
+          return (
+            <li
+              key={index}
+              aria-hidden={!agent}
+              className='flex aspect-4/6 min-w-0 flex-col border border-white/10 bg-neutral-900'
+            >
+              {agent?.ImageUrl && (
+                <div className='relative flex-1 overflow-hidden'>
+                  <Image
+                    src={agent.ImageUrl}
+                    alt={agent.Name}
+                    fill
+                    loading='eager'
+                    sizes={`(width < 40rem) calc(${widthScale} * (50vw - 2.75rem)), (width < 64rem) calc(${widthScale} * (100vw - 6.5rem) / 3), ${Math.round(152 * widthScale)}px`}
+                    style={{
+                      objectFit: 'cover',
+                      objectPosition: position,
+                      transformOrigin: position,
+                      transform: portrait ? `scale(${portrait.zoom})` : undefined
+                    }}
+                  />
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}

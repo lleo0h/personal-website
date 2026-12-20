@@ -1,3 +1,4 @@
+import 'server-only'
 import { readViewCount, incrementViewCount } from './db'
 
 const MEMORY_COOLDOWN_TIMER = 600000

@@ -9,12 +9,15 @@ import { Todo } from './to-do'
 import { Calendar } from './calendar'
 import { FallingCards, type Cards } from './falling-cards'
 import { Guestbook, type Message } from './guestbook'
+import { ZZZProfile } from './zzz-profile'
+import { type ZZZProfileResult } from '@/server/zenless'
 
 export function PageView({
   count,
   date,
   cards,
-  message
+  message,
+  zzz_profile
 }: {
   count: number
   date: Date
@@ -23,6 +26,7 @@ export function PageView({
     items: Message[]
     nextCursor: string | null
   }
+  zzz_profile: ZZZProfileResult
 }) {
   const t = useTranslations('Page')
 
@@ -70,6 +74,9 @@ export function PageView({
           </div>
           <div className='flex justify-center mx-3 md:mx-5 mb-10'>
             <ListTechnologies />
+          </div>
+          <div className='flex items-center flex-col gap-3 mx-5 my-5'>
+            <ZZZProfile data={zzz_profile} />
           </div>
           <div className='flex flex-wrap justify-around my-5 mx-10 gap-y-15'>
             <Guestbook messages={message.items} />
