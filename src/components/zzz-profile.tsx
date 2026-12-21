@@ -3,6 +3,8 @@ import { type ZZZProfileResult } from '@/server/zenless'
 import { useLocale } from 'next-intl'
 import Image from 'next/image'
 
+const portraitSize = { width: 200, height: 300 }
+
 export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
   const title = data?.title
   const currentLocale = useLocale()
@@ -21,11 +23,12 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
           <Image
             src={data.bannerUrl}
             alt=''
-            fill
+            width={1920}
+            height={188}
             loading='eager'
+            decoding='sync'
             fetchPriority='high'
-            sizes='(width < 40rem) calc(300vw - 12.5rem), (width < 66rem) calc(220vw - 9rem), 2180px'
-            className='-z-20 [--banner-position:44%_center] sm:[--banner-position:37%_center]'
+            className='absolute inset-0 -z-20 size-full [--banner-position:44%_center] sm:[--banner-position:37%_center]'
             style={{ objectFit: 'cover', objectPosition: 'var(--banner-position)' }}
           />
         )}
@@ -38,10 +41,11 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
                   <Image
                     src={data.avatarUrl}
                     alt=''
-                    fill
+                    width={96}
+                    height={96}
                     loading='eager'
-                    sizes='(width < 40rem) 48px, (width < 48rem) 80px, 96px'
-                    className='object-cover'
+                    decoding='sync'
+                    className='size-full object-cover'
                   />
                 </div>
                 <span className='absolute -top-0.5 -left-0.5 z-10 grid h-5 min-w-5 place-items-center rounded-full bg-zinc-950 px-1 text-[10px] leading-none font-bold text-white sm:h-6 sm:min-w-6 sm:text-xs md:h-7 md:min-w-7 md:text-sm'>
@@ -76,8 +80,9 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
           const agent = data?.agents[index]
           const portrait = agent?.Portrait
           const position = portrait ? `${portrait.x}% ${portrait.y}%` : undefined
-          const widthScale = portrait
-            ? portrait.zoom * Math.max(1, (portrait.width / portrait.height) * (6 / 4))
+          const { width, height } = portrait ?? portraitSize
+          const scale = portrait
+            ? portrait.zoom * Math.max(portraitSize.width / width, portraitSize.height / height)
             : 1
           return (
             <li
@@ -90,9 +95,11 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
                   <Image
                     src={agent.ImageUrl}
                     alt=''
-                    fill
+                    width={Math.round(width * scale)}
+                    height={Math.round(height * scale)}
+                    className='absolute inset-0 size-full'
                     loading='eager'
-                    sizes={`(width < 40rem) calc(${widthScale} * (50vw - 2.75rem)), (width < 64rem) calc(${widthScale} * (100vw - 6.5rem) / 3), ${Math.round(152 * widthScale)}px`}
+                    decoding='sync'
                     style={{
                       objectFit: 'cover',
                       objectPosition: position,
