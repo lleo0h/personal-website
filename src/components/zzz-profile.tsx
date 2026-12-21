@@ -1,14 +1,15 @@
 import { defaultLocale, isLocale } from '@/i18n/locales'
 import { type ZZZProfileResult } from '@/server/zenless'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 
 const portraitSize = { width: 200, height: 300 }
 
 export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
-  const title = data?.title
+  const t = useTranslations()
   const currentLocale = useLocale()
   const locale = isLocale(currentLocale) ? currentLocale : defaultLocale
+  const title = data?.title
   const titleText = title?.text[locale]
   const titleColorA = title?.colorA ?? title?.colorB ?? '#e5e5e5'
   const titleColorB = title?.colorB ?? titleColorA
@@ -22,7 +23,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
         {data?.bannerUrl && (
           <Image
             src={data.bannerUrl}
-            alt=''
+            alt={t('ZZZProfile.banner.alt')}
             width={1920}
             height={188}
             loading='eager'
@@ -40,7 +41,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
                 <div className='relative size-12 overflow-hidden rounded-full border-4 border-black sm:size-20 md:size-24'>
                   <Image
                     src={data.avatarUrl}
-                    alt=''
+                    alt={t('ZZZProfile.avatar.alt')}
                     width={96}
                     height={96}
                     loading='eager'
@@ -94,7 +95,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
                 <div className='relative flex-1 overflow-hidden'>
                   <Image
                     src={agent.ImageUrl}
-                    alt=''
+                    alt={t('ZZZProfile.agents.alt', { name: agent.Name[locale] })}
                     width={Math.round(width * scale)}
                     height={Math.round(height * scale)}
                     className='absolute inset-0 size-full'

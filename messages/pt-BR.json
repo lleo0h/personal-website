@@ -44,5 +44,16 @@
     "title": "Modo investigação",
     "guide": "Guia",
     "hold": "segure para investigar"
+  },
+  "ZZZProfile": {
+    "avatar": {
+      "alt": "avatar do jogador"
+    },
+    "banner": {
+      "alt": "banner do perfil"
+    },
+    "agents": {
+      "alt": "retrato de {name}"
+    }
   }
 }

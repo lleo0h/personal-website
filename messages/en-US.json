@@ -44,5 +44,16 @@
     "title": "Investigation Mode",
     "guide": "Guide",
     "hold": "hold to investigate"
+  },
+  "ZZZProfile": {
+    "avatar": {
+      "alt": "player avatar"
+    },
+    "banner": {
+      "alt": "profile banner"
+    },
+    "agents": {
+      "alt": "portrait of {name}"
+    }
   }
 }
