@@ -26,6 +26,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
             alt={t('ZZZProfile.banner.alt')}
             width={1920}
             height={188}
+            draggable={false}
             loading='eager'
             decoding='sync'
             fetchPriority='high'
@@ -102,6 +103,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
                     alt={t('ZZZProfile.agents.alt', { name: agent.Name[locale] })}
                     width={Math.round(width * scale)}
                     height={Math.round(height * scale)}
+                    draggable={false}
                     className='absolute inset-0 size-full'
                     loading='eager'
                     decoding='sync'
