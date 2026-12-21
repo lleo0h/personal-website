@@ -19,7 +19,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
       <span className='text-neutral-400'>
         UID: <span className='text-neutral-100'>{data?.uid}</span>
       </span>
-      <div className='flex relative isolate aspect-4/1 min-h-fit w-full items-start self-start overflow-hidden bg-white/5 px-4 py-2 ring-1 ring-white/15 sm:aspect-28/5 sm:px-6'>
+      <div className='flex relative isolate aspect-4/1 min-h-fit w-full items-start self-start overflow-hidden hover:shadow-[0px_0px_15px_5px_rgba(255,255,255,0.18)] bg-white/5 px-4 py-2 transition-all duration-300 ring-1 ring-white/15 sm:aspect-28/5 sm:px-6'>
         {data?.bannerUrl && (
           <Image
             src={data.bannerUrl}
@@ -89,10 +89,14 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
             <li
               key={index}
               aria-hidden={!agent}
-              className='relative flex aspect-4/6 min-w-0 flex-col border border-white/10 bg-neutral-900'
+              className={`relative flex aspect-4/6 min-w-0 flex-col bg-neutral-900 border border-neutral-800 ${
+                agent
+                  ? 'cursor-pointer transition duration-300 hover:scale-105 hover:bg-neutral-800'
+                  : 'pointer-events-none'
+              }`}
             >
               {agent?.ImageUrl && (
-                <div className='relative flex-1 overflow-hidden'>
+                <div className='relative mb-px flex-1 overflow-hidden'>
                   <Image
                     src={agent.ImageUrl}
                     alt={t('ZZZProfile.agents.alt', { name: agent.Name[locale] })}

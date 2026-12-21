@@ -70,10 +70,10 @@ export function PageView({
               <SocialLinks />
             </div>
           </div>
-          <div className='flex justify-center mx-3 md:mx-5 mb-10'>
+          <div className='mx-3 md:mx-5 mb-10'>
             <ListTechnologies />
           </div>
-          <div className='flex items-center flex-col gap-3 mx-5 my-5'>
+          <div className='mx-3 md:mx-5 mb-10'>
             <ZZZProfile data={zzz_profile} />
           </div>
         </div>
