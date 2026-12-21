@@ -8,24 +8,16 @@ import { ListTechnologies } from './list-technologies'
 import { Todo } from './to-do'
 import { Calendar } from './calendar'
 import { FallingCards, type Cards } from './falling-cards'
-import { Guestbook, type Message } from './guestbook'
 import { ZZZProfile } from './zzz-profile'
 import { type ZZZProfileResult } from '@/server/zenless'
 
 export function PageView({
   count,
-  date,
   cards,
-  message,
   zzz_profile
 }: {
   count: number
-  date: Date
   cards: Cards
-  message: {
-    items: Message[]
-    nextCursor: string | null
-  }
   zzz_profile: ZZZProfileResult
 }) {
   const t = useTranslations('Page')
@@ -35,6 +27,12 @@ export function PageView({
       <div className='relative isolate flex min-h-screen px-4 py-6'>
         <div className='fixed inset-0 -z-10 pointer-events-none bg-grid opacity-70' aria-hidden />
         <Todo />
+        <div
+          className='pointer-events-none absolute inset-0 -z-10 flex items-start justify-end overflow-hidden p-6 opacity-30 select-none'
+          aria-hidden
+        >
+          <Calendar />
+        </div>
         <FallingCards cards={cards} />
         <div className='bg-[#101010] relative flex flex-col w-full mx-auto max-w-5xl py-6 border border-white/11 shadow-[10px_-10px_0_rgba(255,255,255,0.08)] backdrop-blur-sm'>
           <div className='-skew-x-1 absolute -top-5 right-5 z-20'>
@@ -77,10 +75,6 @@ export function PageView({
           </div>
           <div className='flex items-center flex-col gap-3 mx-5 my-5'>
             <ZZZProfile data={zzz_profile} />
-          </div>
-          <div className='flex flex-wrap justify-around my-5 mx-10 gap-y-15'>
-            <Guestbook messages={message.items} />
-            <Calendar date={date} />
           </div>
         </div>
       </div>
