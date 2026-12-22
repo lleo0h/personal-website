@@ -2,9 +2,9 @@ import 'server-only'
 import { z } from 'zod'
 import agentPortraits from './zzz-agent-portraits.json'
 
-export const ZZZ_PROFILE_ID = '1007938098'
 const CDN = 'https://enka.network'
 const DATA_ENDPOINT = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz'
+export const ZZZ_PROFILE_ID = '1007938098'
 
 const portraitsByAgent: Partial<
   Record<number, { width: number; height: number; x: number; y: number; zoom: number }>
@@ -44,6 +44,105 @@ const equipmentsSchema = z.object({
   Suits: iconsSchema
 })
 
+const medalSchema = z.looseObject({
+  MedalType: z.int(),
+  Value: z.int().optional(),
+  MedalIcon: z.int().optional()
+})
+
+const weaponSchema = z.looseObject({
+  Uid: z.int(),
+  Id: z.int(),
+  Exp: z.int().optional(),
+  Level: z.int(),
+  BreakLevel: z.int().optional(),
+  UpgradeLevel: z.int().optional(),
+  IsAvailable: z.boolean().optional(),
+  IsLocked: z.boolean().optional()
+})
+
+const statSchema = z.looseObject({
+  PropertyId: z.int(),
+  PropertyValue: z.int(),
+  PropertyLevel: z.int().optional()
+})
+
+const equipmentSchema = z.looseObject({
+  Uid: z.int(),
+  Id: z.int(),
+  Exp: z.int().optional(),
+  Level: z.int().min(0).max(15),
+  BreakLevel: z.int().optional(),
+  IsLocked: z.boolean().optional(),
+  IsAvailable: z.boolean().optional(),
+  IsTrash: z.boolean().optional(),
+  MainStatList: z.array(statSchema).nullish(),
+  MainPropertyList: z.array(statSchema).nullish(),
+  RandomPropertyList: z.array(statSchema).nullish()
+})
+
+const equippedSchema = z.looseObject({
+  Slot: z.int(),
+  Equipment: equipmentSchema
+})
+
+const skillLevelListSchema = z.union([
+  z.array(z.looseObject({ Index: z.int(), Level: z.int() })),
+  z.record(z.string().regex(/^\d+$/), z.int())
+])
+
+const agentSchema = z.looseObject({
+  Id: z.int(),
+  Exp: z.int().optional(),
+  Level: z.int(),
+  PromotionLevel: z.int().optional(),
+  TalentLevel: z.int().optional(),
+  SkinId: z.int().optional(),
+  UpgradeId: z.int().optional(),
+  CoreSkillEnhancement: z.int().optional(),
+  TalentToggleList: z.array(z.boolean()).nullish(),
+  WeaponUid: z.int().optional(),
+  WeaponEffectState: z.literal([0, 1, 2]).optional(),
+  IsHidden: z.boolean().optional(),
+  IsFavorite: z.boolean().optional(),
+  IsUpgradeUnlocked: z.boolean().optional(),
+  ClaimedRewardList: z.array(z.int()).nullish(),
+  ObtainmentTimestamp: z.int().optional(),
+  Weapon: weaponSchema.nullish(),
+  SkillLevelList: skillLevelListSchema.nullish(),
+  EquippedList: z.array(equippedSchema).nullish()
+})
+
+const zzzProfileResponseSchema = z.object({
+  uid: z.string().optional(),
+  region: z.string().optional(),
+  PlayerInfo: z.object({
+    SocialDetail: z.object({
+      ProfileDetail: z.object({
+        Uid: z.int(),
+        Nickname: z.string(),
+        Level: z.int(),
+        ProfileId: z.int().optional(),
+        Title: z.int().optional(),
+        TitleInfo: z
+          .object({
+            Title: z.int().optional(),
+            FullTitle: z.int().optional(),
+            Args: z.array(z.unknown()).nullish()
+          })
+          .nullish(),
+        CallingCardId: z.int().optional(),
+        AvatarId: z.int().optional(),
+        PlatformType: z.int().optional()
+      }),
+      Desc: z.string().optional(),
+      MedalList: z.array(medalSchema).nullish()
+    }),
+    ShowcaseDetail: z.object({ AvatarList: z.array(agentSchema).nullish() }).nullish()
+  }),
+  ttl: z.number()
+})
+
 async function getRawData(file: string): Promise<unknown> {
   const response = await fetch(`${DATA_ENDPOINT}/${file}`, {
     next: { revalidate: 86_400 }
@@ -66,71 +165,34 @@ const [avatars, pfps, banners, weapons, equipments, titles, locs] = await Promis
   getRawData('locs.json').then((data) => localizationsSchema.parse(data))
 ])
 
-export function getEnkaAvatarAsset(id: number, icon: 'Image' | 'CircleIcon' = 'Image') {
+function getEnkaAvatarAsset(id: number, icon: 'Image' | 'CircleIcon' = 'Image') {
   const path = avatars[id]?.[icon]
   return path ? `${CDN}${path}` : undefined
 }
 
-export function getEnkaPfpAsset(id?: number) {
+function getEnkaPfpAsset(id?: number) {
   if (id === undefined) return undefined
   const path = pfps[id]?.Icon
   return path ? `${CDN}${path}` : undefined
 }
 
-export function getEnkaBannerAsset(id?: number) {
+function getEnkaBannerAsset(id?: number) {
   if (id === undefined) return undefined
   const path = banners[id]?.Icon
   return path ? `${CDN}${path}` : undefined
 }
 
-export function getEnkaWeaponAsset(id: number) {
+function getEnkaWeaponAsset(id: number) {
   const path = weapons[id]?.ImagePath
   return path ? `${CDN}${path}` : undefined
 }
 
-export function getEnkaDiscAsset(id: number) {
+function getEnkaDiscAsset(id: number) {
   const item = equipments.Items[id]
   if (!item) return undefined
   const path = equipments.Suits[item.SuitId]?.Icon
   return path ? `${CDN}${path}` : undefined
 }
-
-const medalSchema = z.looseObject({
-  MedalType: z.int(),
-  Value: z.int().optional(),
-  MedalIcon: z.int().optional()
-})
-
-const agentSchema = z.looseObject({
-  Id: z.int(),
-  Level: z.int()
-})
-
-const zzzProfileResponseSchema = z.object({
-  PlayerInfo: z.object({
-    SocialDetail: z.object({
-      ProfileDetail: z.object({
-        Uid: z.int(),
-        Nickname: z.string(),
-        Level: z.int(),
-        ProfileId: z.int().optional(),
-        Title: z.int().optional(),
-        TitleInfo: z
-          .object({
-            Title: z.int().optional(),
-            FullTitle: z.int().optional(),
-            Args: z.array(z.unknown()).nullish()
-          })
-          .nullish(),
-        CallingCardId: z.int().optional()
-      }),
-      Desc: z.string().optional(),
-      MedalList: z.array(medalSchema).nullish()
-    }),
-    ShowcaseDetail: z.object({ AvatarList: z.array(agentSchema).nullish() }).nullish()
-  }),
-  ttl: z.number()
-})
 
 export type ZZZProfileResult = Awaited<ReturnType<typeof getZZZProfile>>
 
@@ -177,7 +239,6 @@ export async function getZZZProfile(uid: string) {
   const titlePt = getTitleText(locs.pt)
 
   return {
-    ttl: data.ttl,
     uid: profile.Uid,
     nickname: profile.Nickname,
     signature: social.Desc,
@@ -204,7 +265,7 @@ export async function getZZZProfile(uid: string) {
         ...agent,
         Name: { 'en-US': fallbackName, 'pt-BR': namePt || fallbackName },
         Portrait: portrait,
-        ImageUrl: getEnkaAvatarAsset(agent.Id)
+        AgentUrl: getEnkaAvatarAsset(agent.Id)
       }
     })
   }
