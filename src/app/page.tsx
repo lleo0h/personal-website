@@ -10,7 +10,7 @@ export default async function Page() {
   const cards = generateCards()
   const [{ count }, zzz_profile] = await Promise.all([
     headers().then(trackView),
-    getZZZProfile(ZZZ_PROFILE_ID)
+    getZZZProfile(ZZZ_PROFILE_ID).catch(() => undefined)
   ])
 
   return (

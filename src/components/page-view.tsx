@@ -18,7 +18,7 @@ export function PageView({
 }: {
   count: number
   cards: Cards
-  zzz_profile: ZZZProfileResult
+  zzz_profile: ZZZProfileResult | undefined
 }) {
   const t = useTranslations('Page')
 
@@ -73,9 +73,11 @@ export function PageView({
           <div className='mx-3 md:mx-5 mb-10'>
             <ListTechnologies />
           </div>
-          <div className='mx-3 md:mx-5 mb-10'>
-            <ZZZProfile data={zzz_profile} />
-          </div>
+          {zzz_profile && (
+            <div className='mx-3 md:mx-5 mb-10'>
+              <ZZZProfile data={zzz_profile} />
+            </div>
+          )}
         </div>
       </div>
       <div className='flex justify-center p-1 md:pb-6 select-none pointer-events-none'>

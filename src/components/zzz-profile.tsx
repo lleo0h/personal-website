@@ -5,11 +5,11 @@ import Image from 'next/image'
 
 const portraitSize = { width: 200, height: 300 }
 
-export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
+export function ZZZProfile({ data }: { data: ZZZProfileResult }) {
   const t = useTranslations()
   const currentLocale = useLocale()
   const locale = isLocale(currentLocale) ? currentLocale : defaultLocale
-  const title = data?.title
+  const title = data.title
   const titleText = title?.text[locale]
   const titleColorA = title?.colorA ?? title?.colorB ?? '#e5e5e5'
   const titleColorB = title?.colorB ?? titleColorA
@@ -20,7 +20,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
         UID: <span className='text-neutral-100'>{data?.uid}</span>
       </span>
       <div className='flex relative isolate aspect-4/1 min-h-fit w-full items-start self-start overflow-hidden hover:shadow-[0px_0px_15px_5px_rgba(255,255,255,0.18)] bg-white/5 px-4 py-2 transition-all duration-300 ring-1 ring-white/15 sm:aspect-28/5 sm:px-6'>
-        {data?.bannerUrl && (
+        {data.bannerUrl && (
           <Image
             src={data.bannerUrl}
             alt={t('ZZZProfile.banner.alt')}
@@ -37,7 +37,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
         <div className='absolute inset-0 -z-10 bg-linear-to-r from-black/90 via-black/30 to-transparent' />
         <div className='flex min-w-0 flex-1 flex-col gap-1 self-stretch'>
           <div className='flex max-w-full items-start gap-2.5 sm:gap-3.5'>
-            {data?.avatarUrl && (
+            {data.avatarUrl && (
               <div className='relative shrink-0'>
                 <div className='relative size-12 overflow-hidden rounded-full border-4 border-black sm:size-20 md:size-24'>
                   <Image
@@ -58,7 +58,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
             )}
             <div className='flex min-w-0 flex-col items-start gap-0.5'>
               <span className='mt-1 max-w-full truncate px-0.5 text-lg font-black bg-linear-to-b from-[#ffffff] via-[#e5e5e5] to-[#a3a3a3] bg-clip-text text-transparent filter-[drop-shadow(1px_0_0_#0a0a0a)_drop-shadow(-1px_0_0_#0a0a0a)_drop-shadow(0_1px_0_#0a0a0a)_drop-shadow(0_-1px_0_#0a0a0a)] sm:mt-3 sm:text-2xl md:mt-4'>
-                {data?.nickname}
+                {data.nickname}
               </span>
               {titleText && (
                 <span
@@ -73,13 +73,13 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
             </div>
           </div>
           <span className='mt-auto max-w-full text-sm/4 font-black wrap-anywhere text-[#c3c3c3] [-webkit-text-stroke:3px_#0a0a0a] [paint-order:stroke_fill] sm:text-base/5'>
-            {data?.signature}
+            {data.signature}
           </span>
         </div>
       </div>
       <ul className='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6'>
         {Array.from({ length: 6 }, (_, index) => {
-          const agent = data?.agents[index]
+          const agent = data.agents[index]
           const portrait = agent?.Portrait
           const position = portrait ? `${portrait.x}% ${portrait.y}%` : undefined
           const { width, height } = portrait ?? portraitSize
@@ -90,7 +90,7 @@ export function ZZZProfile({ data }: { data?: ZZZProfileResult }) {
             <li
               key={index}
               aria-hidden={!agent}
-              className={`relative flex aspect-4/6 min-w-0 flex-col bg-neutral-900 border border-neutral-800 ${
+              className={`relative flex aspect-4/6 min-w-0 bg-neutral-900 border border-neutral-800 ${
                 agent
                   ? 'cursor-pointer transition duration-300 hover:scale-105 hover:bg-neutral-800'
                   : 'pointer-events-none'
