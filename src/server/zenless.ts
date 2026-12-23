@@ -2,9 +2,9 @@ import 'server-only'
 import { z } from 'zod'
 import agentPortraits from './zzz-agent-portraits.json'
 
-const CDN = 'https://enka.network'
-const DATA_ENDPOINT = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz'
-export const ZZZ_PROFILE_ID = '1007938098'
+const ENKA_URL = (endpoint: string) => `https://enka.network/${endpoint.replace(/^\/+/, '')}`
+const DATA_URL = (filename: string) =>
+  `https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz/${filename}`
 
 const portraitsByAgent: Partial<
   Record<number, { width: number; height: number; x: number; y: number; zoom: number }>
@@ -143,15 +143,9 @@ const zzzProfileResponseSchema = z.object({
   ttl: z.number()
 })
 
-async function getRawData(file: string): Promise<unknown> {
-  const response = await fetch(`${DATA_ENDPOINT}/${file}`, {
-    next: { revalidate: 86_400 }
-  })
-
-  if (!response.ok) {
-    throw new Error(response.statusText)
-  }
-
+async function getRawData(filename: string): Promise<unknown> {
+  const response = await fetch(DATA_URL(filename), { next: { revalidate: 86_400 } })
+  if (!response.ok) throw new Error(response.statusText)
   return response.json()
 }
 
@@ -167,36 +161,36 @@ const [avatars, pfps, banners, weapons, equipments, titles, locs] = await Promis
 
 function getEnkaAvatarAsset(id: number, icon: 'Image' | 'CircleIcon' = 'Image') {
   const path = avatars[id]?.[icon]
-  return path ? `${CDN}${path}` : undefined
+  return path ? ENKA_URL(path) : undefined
 }
 
 function getEnkaPfpAsset(id?: number) {
   if (id === undefined) return undefined
   const path = pfps[id]?.Icon
-  return path ? `${CDN}${path}` : undefined
+  return path ? ENKA_URL(path) : undefined
 }
 
 function getEnkaBannerAsset(id?: number) {
   if (id === undefined) return undefined
   const path = banners[id]?.Icon
-  return path ? `${CDN}${path}` : undefined
+  return path ? ENKA_URL(path) : undefined
 }
 
 function getEnkaWeaponAsset(id: number) {
   const path = weapons[id]?.ImagePath
-  return path ? `${CDN}${path}` : undefined
+  return path ? ENKA_URL(path) : undefined
 }
 
 function getEnkaDiscAsset(id: number) {
   const item = equipments.Items[id]
   if (!item) return undefined
   const path = equipments.Suits[item.SuitId]?.Icon
-  return path ? `${CDN}${path}` : undefined
+  return path ? ENKA_URL(path) : undefined
 }
 
-export type ZZZProfileResult = Awaited<ReturnType<typeof getZZZProfile>>
+export const ZZZ_PROFILE_ID = '1007938098'
 
-export async function getZZZProfile(uid: string) {
+export async function getZZZProfile(uid: string = '1007938098') {
   const response = await fetch(`https://enka.network/api/zzz/uid/${uid}`, {
     headers: { 'User-Agent': 'personal-website/1.0' },
     next: { revalidate: 60 }
@@ -265,8 +259,10 @@ export async function getZZZProfile(uid: string) {
         ...agent,
         Name: { 'en-US': fallbackName, 'pt-BR': namePt || fallbackName },
         Portrait: portrait,
-        AgentUrl: getEnkaAvatarAsset(agent.Id)
+        ImageUrl: getEnkaAvatarAsset(agent.Id)
       }
     })
   }
 }
+
+export type ZZZProfileResult = Awaited<ReturnType<typeof getZZZProfile>>
