@@ -44,13 +44,13 @@ const equipmentsSchema = z.object({
   Suits: iconsSchema
 })
 
-const medalSchema = z.looseObject({
+const medalSchema = z.object({
   MedalType: z.int(),
   Value: z.int(),
   MedalIcon: z.int()
 })
 
-const weaponSchema = z.looseObject({
+const weaponSchema = z.object({
   Uid: z.int(),
   Id: z.int(),
   Exp: z.int(),
@@ -61,13 +61,13 @@ const weaponSchema = z.looseObject({
   IsLocked: z.boolean()
 })
 
-const statSchema = z.looseObject({
+const statSchema = z.object({
   PropertyId: z.int(),
   PropertyValue: z.int(),
   PropertyLevel: z.int()
 })
 
-const equipmentSchema = z.looseObject({
+const equipmentSchema = z.object({
   Uid: z.int(),
   Id: z.int(),
   Exp: z.int(),
@@ -80,17 +80,17 @@ const equipmentSchema = z.looseObject({
   RandomPropertyList: z.array(statSchema)
 })
 
-const equippedSchema = z.looseObject({
+const equippedSchema = z.object({
   Slot: z.int(),
   Equipment: equipmentSchema
 })
 
 const skillLevelListSchema = z.union([
-  z.array(z.looseObject({ Index: z.int(), Level: z.int() })),
+  z.array(z.object({ Index: z.int(), Level: z.int() })),
   z.record(z.string().regex(/^\d+$/), z.int())
 ])
 
-const agentSchema = z.looseObject({
+const agentSchema = z.object({
   Id: z.int(),
   Exp: z.int(),
   Level: z.int(),
@@ -187,7 +187,7 @@ function getEnkaDiscAsset(id: number) {
 
 export const ZZZ_PROFILE_ID = '1007938098'
 
-export async function getZZZProfile(uid: string = '1007938098') {
+export async function getZZZProfile(uid: string) {
   const response = await fetch(`https://enka.network/api/zzz/uid/${uid}`, {
     headers: { 'User-Agent': 'personal-website/1.0' },
     next: { revalidate: 60 }
