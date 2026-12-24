@@ -13,7 +13,7 @@ const portraitsByAgent: Partial<
 const avatarsSchema = z.record(
   z.string(),
   z.object({
-    Name: z.string().optional(),
+    Name: z.string(),
     Image: z.string(),
     CircleIcon: z.string()
   })
@@ -24,17 +24,17 @@ const titlesSchema = z.object({
     z.string(),
     z.object({
       TitleText: z.string(),
-      ColorA: z.string().optional(),
-      ColorB: z.string().optional()
+      ColorA: z.string(),
+      ColorB: z.string()
     })
   ),
-  TitleVariants: z.record(z.string(), z.object({ TitleText: z.string() })).optional()
+  TitleVariants: z.record(z.string(), z.object({ TitleText: z.string() }))
 })
 
 const namesByKeySchema = z.record(z.string(), z.string())
 const localizationsSchema = z.object({
-  pt: namesByKeySchema.optional(),
-  en: namesByKeySchema.optional()
+  pt: namesByKeySchema,
+  en: namesByKeySchema
 })
 
 const iconsSchema = z.record(z.string(), z.object({ Icon: z.string() }))
@@ -46,39 +46,38 @@ const equipmentsSchema = z.object({
 
 const medalSchema = z.looseObject({
   MedalType: z.int(),
-  Value: z.int().optional(),
-  MedalIcon: z.int().optional()
+  Value: z.int(),
+  MedalIcon: z.int()
 })
 
 const weaponSchema = z.looseObject({
   Uid: z.int(),
   Id: z.int(),
-  Exp: z.int().optional(),
+  Exp: z.int(),
   Level: z.int(),
-  BreakLevel: z.int().optional(),
-  UpgradeLevel: z.int().optional(),
-  IsAvailable: z.boolean().optional(),
-  IsLocked: z.boolean().optional()
+  BreakLevel: z.int(),
+  UpgradeLevel: z.int(),
+  IsAvailable: z.boolean(),
+  IsLocked: z.boolean()
 })
 
 const statSchema = z.looseObject({
   PropertyId: z.int(),
   PropertyValue: z.int(),
-  PropertyLevel: z.int().optional()
+  PropertyLevel: z.int()
 })
 
 const equipmentSchema = z.looseObject({
   Uid: z.int(),
   Id: z.int(),
-  Exp: z.int().optional(),
+  Exp: z.int(),
   Level: z.int().min(0).max(15),
-  BreakLevel: z.int().optional(),
-  IsLocked: z.boolean().optional(),
-  IsAvailable: z.boolean().optional(),
-  IsTrash: z.boolean().optional(),
-  MainStatList: z.array(statSchema).nullish(),
-  MainPropertyList: z.array(statSchema).nullish(),
-  RandomPropertyList: z.array(statSchema).nullish()
+  BreakLevel: z.int(),
+  IsLocked: z.boolean(),
+  IsAvailable: z.boolean(),
+  IsTrash: z.boolean(),
+  MainPropertyList: z.array(statSchema),
+  RandomPropertyList: z.array(statSchema)
 })
 
 const equippedSchema = z.looseObject({
@@ -93,52 +92,50 @@ const skillLevelListSchema = z.union([
 
 const agentSchema = z.looseObject({
   Id: z.int(),
-  Exp: z.int().optional(),
+  Exp: z.int(),
   Level: z.int(),
-  PromotionLevel: z.int().optional(),
-  TalentLevel: z.int().optional(),
-  SkinId: z.int().optional(),
-  UpgradeId: z.int().optional(),
-  CoreSkillEnhancement: z.int().optional(),
-  TalentToggleList: z.array(z.boolean()).nullish(),
-  WeaponUid: z.int().optional(),
-  WeaponEffectState: z.literal([0, 1, 2]).optional(),
+  PromotionLevel: z.int(),
+  TalentLevel: z.int(),
+  SkinId: z.int(),
+  UpgradeId: z.int().default(0),
+  CoreSkillEnhancement: z.int(),
+  TalentToggleList: z.array(z.boolean()),
+  WeaponUid: z.int(),
+  WeaponEffectState: z.literal([0, 1, 2]),
   IsHidden: z.boolean().optional(),
-  IsFavorite: z.boolean().optional(),
-  IsUpgradeUnlocked: z.boolean().optional(),
-  ClaimedRewardList: z.array(z.int()).nullish(),
-  ObtainmentTimestamp: z.int().optional(),
+  IsFavorite: z.boolean(),
+  IsUpgradeUnlocked: z.boolean(),
+  ClaimedRewardList: z.array(z.int()),
+  ObtainmentTimestamp: z.int(),
   Weapon: weaponSchema.nullish(),
-  SkillLevelList: skillLevelListSchema.nullish(),
-  EquippedList: z.array(equippedSchema).nullish()
+  SkillLevelList: skillLevelListSchema,
+  EquippedList: z.array(equippedSchema)
 })
 
 const zzzProfileResponseSchema = z.object({
-  uid: z.string().optional(),
-  region: z.string().optional(),
+  uid: z.string(),
+  region: z.string(),
   PlayerInfo: z.object({
     SocialDetail: z.object({
       ProfileDetail: z.object({
         Uid: z.int(),
         Nickname: z.string(),
         Level: z.int(),
-        ProfileId: z.int().optional(),
-        Title: z.int().optional(),
-        TitleInfo: z
-          .object({
-            Title: z.int().optional(),
-            FullTitle: z.int().optional(),
-            Args: z.array(z.unknown()).nullish()
-          })
-          .nullish(),
-        CallingCardId: z.int().optional(),
-        AvatarId: z.int().optional(),
-        PlatformType: z.int().optional()
+        ProfileId: z.int(),
+        Title: z.int(),
+        TitleInfo: z.object({
+          Title: z.int(),
+          FullTitle: z.int(),
+          Args: z.array(z.unknown())
+        }),
+        CallingCardId: z.int(),
+        AvatarId: z.literal([2011, 2021]),
+        PlatformType: z.int()
       }),
-      Desc: z.string().optional(),
-      MedalList: z.array(medalSchema).nullish()
+      Desc: z.string(),
+      MedalList: z.array(medalSchema)
     }),
-    ShowcaseDetail: z.object({ AvatarList: z.array(agentSchema).nullish() }).nullish()
+    ShowcaseDetail: z.object({ AvatarList: z.array(agentSchema) })
   }),
   ttl: z.number()
 })
@@ -196,27 +193,26 @@ export async function getZZZProfile(uid: string = '1007938098') {
     next: { revalidate: 60 }
   })
 
-  if (!response.ok) {
-    throw new Error(response.statusText)
-  }
+  if (!response.ok) throw new Error(response.statusText)
 
   const result = zzzProfileResponseSchema.safeParse(await response.json())
-
-  if (!result.success) {
+  if (!result.success)
     throw new Error('Unexpected ZZZ profile response from Enka.Network', { cause: result.error })
-  }
 
   const data = result.data
   const social = data.PlayerInfo.SocialDetail
   const profile = social.ProfileDetail
   const titleInfo = profile.TitleInfo
-  const baseTitle = titles.Titles[titleInfo?.Title ?? 0] ?? titles.Titles[profile.Title ?? 0]
-  const titleVariant = titles.TitleVariants?.[titleInfo?.FullTitle ?? 0]
+  const baseTitle = titles.Titles[titleInfo.Title]
+  const titleVariant = titles.TitleVariants[titleInfo.FullTitle]
+  const gender = profile.AvatarId === 2011 ? 'M' : 'F'
+  const untitledKey = 3809999
 
   const getTitleText = (localization: Record<string, string> = {}) => {
+    if (titleInfo.Title === untitledKey) return
+
     const baseText = baseTitle && localization[baseTitle.TitleText]
     const variantText = titleVariant && localization[titleVariant.TitleText]
-
     if (!variantText) return baseText
 
     const formattedText = variantText.replace(/\{(\d+)\}/g, (placeholder, index: string) => {
@@ -230,7 +226,9 @@ export async function getZZZProfile(uid: string = '1007938098') {
   }
 
   const titleEn = getTitleText(locs.en)
-  const titlePt = getTitleText(locs.pt)
+  const titlePt = getTitleText(locs.pt)?.replace(/\{([MF])#([^{}]*)\}/g, (_, tag, value) =>
+    tag === gender ? value : ''
+  )
 
   return {
     uid: profile.Uid,
